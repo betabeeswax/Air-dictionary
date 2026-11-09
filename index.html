@@ -98,6 +98,11 @@ footer a{color:var(--accent)}
 .lu-line{margin:.28rem 0;line-height:1.45;font-size:.95rem}
 .lu-ex{color:var(--muted);font-size:.88rem;margin:.15rem 0 .35rem 0.9rem}
 .lu-muted{color:var(--muted);font-size:.9rem}
+
+.simple-bar{margin:.35rem 0 .5rem;text-align:left}
+.simple-toggle{font-size:.85rem;color:var(--muted);cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:.4rem}
+.simple-toggle input{width:1rem;height:1rem;accent-color:var(--accent)}
+.simple-toggle span{opacity:.75;font-size:.8rem}
 </style></head><body>
 <div class="wrap">
   <div class="logo">
@@ -112,6 +117,9 @@ footer a{color:var(--accent)}
     <a href="games.html" style="border-color:#6bcf9a;color:#6bcf9a">Games</a>
   </div>
   <div class="search"><input id="q" type="search" placeholder="Type one word..." autofocus><button id="go">Search</button></div>
+  <div class="simple-bar">
+    <label class="simple-toggle"><input type="checkbox" id="simpleMode" checked> Simple mode <span>(2–3 definitions)</span></label>
+  </div>
   <div id="status">Type a word and press Enter</div>
   <div id="out"></div>
   <footer>AIR Dictionary · Lite · <a href="full.html">Full</a> · <a href="google.html">Google It</a> · <a href="games.html">Games</a> · <a href="privacy.html">Privacy</a></footer>
@@ -284,7 +292,7 @@ function enrichWord(word){
         (m.antonyms || []).forEach(function(a){ if(a && ants.indexOf(a)<0) ants.push(a); });
       });
       if(valDef && defParts.length){
-        var html = defParts.slice(0,10).map(function(p,i){
+        var html = defParts.slice(0, (document.getElementById('simpleMode')&&document.getElementById('simpleMode').checked)?3:10).map(function(p,i){
           return '<div class="def-line"><span class="def-num">'+(i+1)+'.</span>'+esc(p)+'</div>';
         }).join('');
         valDef.innerHTML = html;
@@ -375,6 +383,9 @@ function enrichWord(word){
       if(!valDef || !data || !data.en) return;
       var existing = valDef.querySelectorAll('.def-line').length;
       var n = existing;
+      var simpleOn = document.getElementById('simpleMode');
+      var maxDefs = (simpleOn && simpleOn.checked) ? 3 : 12;
+      if(existing >= maxDefs) return;
       (data.en || []).slice(0,3).forEach(function(block){
         var pos = block.partOfSpeech ? '('+block.partOfSpeech+') ' : '';
         (block.definitions || []).slice(0,3).forEach(function(d){
@@ -382,6 +393,7 @@ function enrichWord(word){
           if(!def) return;
           // skip if very similar to existing text
           if((valDef.textContent||'').indexOf(def.slice(0,40))>=0) return;
+          if(n >= maxDefs) return;
           n++;
           var div = document.createElement('div');
           div.className = 'def-line';
@@ -547,7 +559,9 @@ function render(r){
   let h='<div class="card">'+easterEgg(w)+'<div class="word">'+esc(w)+'</div>';
   if(pos) h+='<div class="pos">'+esc(pos)+'</div>';
   if(def){
-    const parts=def.split(' · ').map(function(x){return x.trim();}).filter(Boolean);
+    let parts=def.split(' · ').map(function(x){return x.trim();}).filter(Boolean);
+    var simpleOn=document.getElementById('simpleMode');
+    if(simpleOn && simpleOn.checked) parts=parts.slice(0,3);
     let defHtml=parts.map(function(p,i){return '<div class="def-line"><span class="def-num">'+(i+1)+'.</span>'+esc(p)+'</div>';}).join('');
     h+='<div class="field" id="field-def"><div class="lab">Definition</div><div class="val" id="val-def">'+defHtml+'</div></div>';
   } else {
@@ -601,6 +615,16 @@ function search(){
   }
 }
 document.getElementById('go').addEventListener('click',search);
+
+var simpleEl=document.getElementById('simpleMode');
+if(simpleEl){
+  try{ simpleEl.checked = localStorage.getItem('airSimple')!=='0'; }catch(e){}
+  simpleEl.addEventListener('change', function(){
+    try{ localStorage.setItem('airSimple', simpleEl.checked?'1':'0'); }catch(e){}
+    if((q.value||'').trim()) search();
+  });
+}
+
 q.addEventListener('keydown',e=>{if(e.key==='Enter')search();});
 
 

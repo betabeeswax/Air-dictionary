@@ -114,15 +114,135 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 
 function gq(x){return 'https://www.google.com/search?q='+encodeURIComponent(x);}
 function openEmbed(query,label){
-  // Open Google for this lookup
-  window.open(gq(query || ''), '_blank', 'noopener,noreferrer');
+  var word = (query || '').replace(/\s+(definition|synonyms|antonyms|sentence example)$/i, '').trim();
+  var kind = (label || '').toLowerCase();
+  var box = document.getElementById('gEmbed');
+  var frame = document.getElementById('gEmbedFrame');
+  var title = document.getElementById('gEmbedTitle');
+  var body = document.getElementById('gEmbedBody');
+  var fallB = document.getElementById('gEmbedBing');
+  if(title) title.textContent = (label || 'Lookup') + ' — ' + word;
+  if(fallB){ fallB.href = gq(query || word); fallB.textContent = 'Google'; fallB.style.display = 'inline-block'; }
+  if(frame){ frame.style.display = 'none'; frame.src = 'about:blank'; }
+  if(body){
+    body.style.display = 'block';
+    body.innerHTML = '<div class="lu-wrap"><p class="lu-muted">Looking up “'+esc(word)+'” from multiple sources…</p></div>';
+  }
+  if(box){ box.style.display = 'block'; box.classList.add('show'); }
+  document.body.style.overflow = 'hidden';
+
+  var local = (typeof byWord !== 'undefined' && byWord.get) ? byWord.get(word.toLowerCase()) : null;
+  var sections = [];
+
+  // Local app data
+  if(local){
+    var h = '<div class="lu-tag">This app</div><div class="lu-card">';
+    if(kind.indexOf('syn') >= 0){
+      var syn = (local.S || []).filter(Boolean);
+      h += syn.length ? esc(syn.join(', ')) : '<span class="lu-muted">None saved</span>';
+    } else if(kind.indexOf('ant') >= 0){
+      var ant = (local.A || []).filter(Boolean);
+      h += ant.length ? esc(ant.join(', ')) : '<span class="lu-muted">None saved</span>';
+    } else if(kind.indexOf('sent') >= 0){
+      h += esc(typeof improveSentence === 'function' ? improveSentence(local) : (local.E || ''));
+    } else {
+      var parts = (local.d || '').split(' · ').filter(Boolean);
+      h += parts.map(function(p,i){ return '<div class="lu-line"><b>'+(i+1)+'.</b> '+esc(p)+'</div>'; }).join('') || '<span class="lu-muted">No definition</span>';
+    }
+    h += '</div>';
+    sections.push(h);
+  }
+
+  function renderAll(){
+    if(body) body.innerHTML = '<div class="lu-wrap">'+sections.join('')+'</div>';
+  }
+
+  // 1) Free Dictionary API
+  var p1 = fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word))
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(data){
+      if(!data || !data[0]) return;
+      var entry = data[0];
+      var h = '<div class="lu-tag">Free Dictionary API</div>';
+      h += '<div class="lu-word">'+esc(entry.word || word)+'</div>';
+      if(entry.phonetic) h += '<div class="lu-muted" style="margin-bottom:.4rem">'+esc(entry.phonetic)+'</div>';
+      (entry.meanings || []).forEach(function(m){
+        h += '<div class="lu-card">';
+        h += '<div class="lu-pos">'+esc(m.partOfSpeech || '')+'</div>';
+        (m.definitions || []).slice(0, 6).forEach(function(d, i){
+          h += '<div class="lu-line"><b>'+(i+1)+'.</b> '+esc(d.definition || '')+'</div>';
+          if(d.example) h += '<div class="lu-ex">“'+esc(d.example)+'”</div>';
+        });
+        if(m.synonyms && m.synonyms.length)
+          h += '<div class="lu-line" style="margin-top:.35rem"><span style="color:#6bcf9a">Synonyms:</span> '+esc(m.synonyms.slice(0,12).join(', '))+'</div>';
+        if(m.antonyms && m.antonyms.length)
+          h += '<div class="lu-line"><span style="color:#e88a8a">Antonyms:</span> '+esc(m.antonyms.slice(0,12).join(', '))+'</div>';
+        h += '</div>';
+      });
+      sections.push(h);
+    }).catch(function(){});
+
+  // 2) Datamuse — synonyms, antonyms, related
+  var p2a = fetch('https://api.datamuse.com/words?rel_syn=' + encodeURIComponent(word) + '&max=20')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!data || !data.length) return;
+      var words = data.map(function(x){ return x.word; }).filter(Boolean);
+      sections.push('<div class="lu-tag">Datamuse synonyms</div><div class="lu-card">'+esc(words.join(', '))+'</div>');
+    }).catch(function(){});
+
+  var p2b = fetch('https://api.datamuse.com/words?rel_ant=' + encodeURIComponent(word) + '&max=15')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!data || !data.length) return;
+      var words = data.map(function(x){ return x.word; }).filter(Boolean);
+      sections.push('<div class="lu-tag">Datamuse antonyms</div><div class="lu-card">'+esc(words.join(', '))+'</div>');
+    }).catch(function(){});
+
+  var p2c = fetch('https://api.datamuse.com/words?ml=' + encodeURIComponent(word) + '&max=15')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!data || !data.length) return;
+      var words = data.map(function(x){ return x.word; }).filter(Boolean);
+      sections.push('<div class="lu-tag">Datamuse related words</div><div class="lu-card">'+esc(words.join(', '))+'</div>');
+    }).catch(function(){});
+
+  // 3) Wiktionary REST definitions
+  var p3 = fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(word))
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(data){
+      var en = data && data.en;
+      if(!en || !en.length) return;
+      var h = '<div class="lu-tag">Wiktionary</div>';
+      en.slice(0, 4).forEach(function(block){
+        h += '<div class="lu-card">';
+        if(block.partOfSpeech) h += '<div class="lu-pos">'+esc(block.partOfSpeech)+'</div>';
+        (block.definitions || []).slice(0, 5).forEach(function(d, i){
+          var def = (d.definition || '').replace(/<[^>]+>/g, '');
+          h += '<div class="lu-line"><b>'+(i+1)+'.</b> '+esc(def)+'</div>';
+          if(d.examples && d.examples[0]){
+            var ex = String(d.examples[0]).replace(/<[^>]+>/g, '');
+            h += '<div class="lu-ex">“'+esc(ex)+'”</div>';
+          }
+        });
+        h += '</div>';
+      });
+      sections.push(h);
+    }).catch(function(){});
+
+  Promise.all([p1, p2a, p2b, p2c, p3]).then(function(){
+    if(sections.length === 0){
+      sections.push('<p class="lu-muted">No results from APIs. Try Google:</p><p><a class="lu-link" href="'+gq(query||word)+'" target="_blank" rel="noopener">Search Google</a></p>');
+    }
+    renderAll();
+  });
 }
 function closeEmbed(){
   var box = document.getElementById('gEmbed');
   var frame = document.getElementById('gEmbedFrame');
   var body = document.getElementById('gEmbedBody');
   if(box){ box.classList.remove('show'); box.style.display = 'none'; }
-  if(frame){ frame.src = 'about:blank'; }
+  if(frame){ frame.src = 'about:blank'; frame.style.display = 'none'; }
   if(body) body.innerHTML = '';
   document.body.style.overflow = '';
 }
@@ -292,10 +412,10 @@ function render(r){
   
   
   h+='<div class="glinks">';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' definition" data-label="Definition">Google: definition</button> ';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' synonyms" data-label="Synonyms">Google: synonyms</button> ';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' antonyms" data-label="Antonyms">Google: antonyms</button> ';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' sentence example" data-label="Sentence">Google: sentence</button>';
+  h+='<button type="button" class="g-open" data-q="'+esc(w)+' definition" data-label="Definition">More: definition</button> ';
+  h+='<button type="button" class="g-open" data-q="'+esc(w)+' synonyms" data-label="Synonyms">More: synonyms</button> ';
+  h+='<button type="button" class="g-open" data-q="'+esc(w)+' antonyms" data-label="Antonyms">More: antonyms</button> ';
+  h+='<button type="button" class="g-open" data-q="'+esc(w)+' sentence example" data-label="Sentence">More: sentence</button>';
   h+='</div>';
 
   if(isSnakeWord(w)){
@@ -377,12 +497,13 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter')search();});
 </div>
 
 
+
 <div class="g-embed" id="gEmbed" style="display:none">
   <div class="g-embed-box">
     <div class="g-embed-bar">
       <button type="button" class="g-back" id="gBackBtn">← Back</button>
       <span class="ttl" id="gEmbedTitle">Lookup</span>
-      <a id="gEmbedBing" class="g-fall" href="#" target="_blank" rel="noopener">Bing</a>
+      <a id="gEmbedBing" class="g-fall" href="#" target="_blank" rel="noopener">Google</a>
     </div>
     <div id="gEmbedBody" style="flex:1;overflow:auto;background:#0f1419;color:#e8eef7"></div>
     <iframe id="gEmbedFrame" style="display:none"></iframe>

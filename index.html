@@ -88,6 +88,16 @@ footer a{color:var(--accent)}
 .lu-ex{color:#8b9bb4;font-size:.9rem;margin:.15rem 0 .35rem 1rem}
 .lu-muted{color:#8b9bb4}
 .lu-link{color:#5b9fd4;font-weight:700}
+
+.enrich{margin-top:.75rem}
+.enrich-inner{border-top:1px solid var(--border);padding-top:.65rem}
+.enrich-sec{margin:.55rem 0}
+.enrich-title{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.35rem}
+.enrich-block{background:#121a24;border:1px solid var(--border);border-radius:10px;padding:.65rem .75rem;margin:.35rem 0}
+.lu-pos{color:var(--accent);font-weight:700;font-size:.82rem;margin-bottom:.3rem}
+.lu-line{margin:.28rem 0;line-height:1.45;font-size:.95rem}
+.lu-ex{color:var(--muted);font-size:.88rem;margin:.15rem 0 .35rem 0.9rem}
+.lu-muted{color:var(--muted);font-size:.9rem}
 </style></head><body>
 <div class="wrap">
   <div class="logo">
@@ -246,6 +256,142 @@ function closeEmbed(){
   if(body) body.innerHTML = '';
   document.body.style.overflow = '';
 }
+
+function enrichWord(word){
+  if(!word) return;
+  var valDef = document.getElementById('val-def');
+  var valSent = document.getElementById('val-sent');
+  var valSyn = document.getElementById('val-syn');
+  var valAnt = document.getElementById('val-ant');
+
+  // Free Dictionary API → merge into Definition + Sentence + syn/ant
+  fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word))
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(data){
+      if(!data || !data[0]) return;
+      var entry = data[0];
+      var defParts = [];
+      var example = '';
+      var syns = [];
+      var ants = [];
+      (entry.meanings || []).forEach(function(m){
+        var pos = m.partOfSpeech ? '('+m.partOfSpeech+') ' : '';
+        (m.definitions || []).forEach(function(d){
+          if(d.definition) defParts.push(pos + d.definition);
+          if(!example && d.example) example = d.example;
+        });
+        (m.synonyms || []).forEach(function(s){ if(s && syns.indexOf(s)<0) syns.push(s); });
+        (m.antonyms || []).forEach(function(a){ if(a && ants.indexOf(a)<0) ants.push(a); });
+      });
+      if(valDef && defParts.length){
+        var html = defParts.slice(0,10).map(function(p,i){
+          return '<div class="def-line"><span class="def-num">'+(i+1)+'.</span>'+esc(p)+'</div>';
+        }).join('');
+        valDef.innerHTML = html;
+      }
+      if(valSent && example){
+        valSent.textContent = example;
+      }
+      if(valSyn && syns.length){
+        var cur = valSyn.textContent || '';
+        var existing = cur.replace(/None found.*/i,'').trim();
+        var merged = [];
+        (existing ? existing.split(/,\s*/) : []).concat(syns).forEach(function(s){
+          s = (s||'').trim();
+          if(s && s.toLowerCase()!==word.toLowerCase() && merged.indexOf(s)<0) merged.push(s);
+        });
+        valSyn.innerHTML = merged.slice(0,20).map(function(s){
+          return '<a href="#" onclick="q.value=\''+esc(s)+'\';search();return false;">'+esc(s)+'</a>';
+        }).join(' ');
+      }
+      if(valAnt && ants.length){
+        var curA = valAnt.textContent || '';
+        var existA = curA.replace(/None found.*/i,'').trim();
+        var mergedA = [];
+        (existA ? existA.split(/,\s*/) : []).concat(ants).forEach(function(a){
+          a = (a||'').trim();
+          if(a && a.toLowerCase()!==word.toLowerCase() && mergedA.indexOf(a)<0) mergedA.push(a);
+        });
+        valAnt.innerHTML = mergedA.slice(0,15).map(function(a){
+          return '<a href="#" onclick="q.value=\''+esc(a)+'\';search();return false;">'+esc(a)+'</a>';
+        }).join(' ');
+      }
+    }).catch(function(){});
+
+  // Datamuse synonyms → merge into Synonyms field
+  fetch('https://api.datamuse.com/words?rel_syn='+encodeURIComponent(word)+'&max=20')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!valSyn || !data || !data.length) return;
+      var extra = data.map(function(x){ return x.word; }).filter(Boolean);
+      var links = valSyn.querySelectorAll('a');
+      var have = [];
+      links.forEach(function(a){ have.push(a.textContent.trim().toLowerCase()); });
+      if(!links.length && /none found/i.test(valSyn.textContent||'')) have = [];
+      extra.forEach(function(s){
+        if(have.indexOf(s.toLowerCase())>=0) return;
+        if(s.toLowerCase()===word.toLowerCase()) return;
+        have.push(s.toLowerCase());
+        var a = document.createElement('a');
+        a.href = '#';
+        a.textContent = s;
+        a.style.marginRight = '0.4rem';
+        a.onclick = function(e){ e.preventDefault(); q.value=s; search(); };
+        if(/none found/i.test(valSyn.textContent||'')) valSyn.innerHTML = '';
+        valSyn.appendChild(a);
+        valSyn.appendChild(document.createTextNode(' '));
+      });
+    }).catch(function(){});
+
+  // Datamuse antonyms
+  fetch('https://api.datamuse.com/words?rel_ant='+encodeURIComponent(word)+'&max=12')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!valAnt || !data || !data.length) return;
+      var extra = data.map(function(x){ return x.word; }).filter(Boolean);
+      var links = valAnt.querySelectorAll('a');
+      var have = [];
+      links.forEach(function(a){ have.push(a.textContent.trim().toLowerCase()); });
+      if(!links.length && /none found/i.test(valAnt.textContent||'')) have = [];
+      extra.forEach(function(s){
+        if(have.indexOf(s.toLowerCase())>=0) return;
+        if(s.toLowerCase()===word.toLowerCase()) return;
+        have.push(s.toLowerCase());
+        var a = document.createElement('a');
+        a.href = '#';
+        a.textContent = s;
+        a.style.marginRight = '0.4rem';
+        a.onclick = function(e){ e.preventDefault(); q.value=s; search(); };
+        if(/none found/i.test(valAnt.textContent||'')) valAnt.innerHTML = '';
+        valAnt.appendChild(a);
+        valAnt.appendChild(document.createTextNode(' '));
+      });
+    }).catch(function(){});
+
+  // Wiktionary → add more definition lines into Definition field
+  fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word))
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(data){
+      if(!valDef || !data || !data.en) return;
+      var existing = valDef.querySelectorAll('.def-line').length;
+      var n = existing;
+      (data.en || []).slice(0,3).forEach(function(block){
+        var pos = block.partOfSpeech ? '('+block.partOfSpeech+') ' : '';
+        (block.definitions || []).slice(0,3).forEach(function(d){
+          var def = (d.definition || '').replace(/<[^>]+>/g, '').trim();
+          if(!def) return;
+          // skip if very similar to existing text
+          if((valDef.textContent||'').indexOf(def.slice(0,40))>=0) return;
+          n++;
+          var div = document.createElement('div');
+          div.className = 'def-line';
+          div.innerHTML = '<span class="def-num">'+n+'.</span>'+esc(pos+def);
+          valDef.appendChild(div);
+        });
+      });
+    }).catch(function(){});
+}
+
 function isSnakeWord(w){
   const ch=(w||'')[0]?.toLowerCase();
   return ch==='s'||ch==='a'||ch==='n'||ch==='k'||ch==='e';
@@ -340,10 +486,10 @@ function improveSentence(r){
   // Real-sounding templates by part of speech
   if(/\bverb\b/.test(pos)){
     const opts=[
-      'She decided to '+w+' before anyone else arrived.',
-      'They had to '+w+' carefully to avoid mistakes.',
-      'Please '+w+' when you get a chance.',
-      'He did not want to '+w+', but he had no choice.'
+      'In everyday use, people might '+w+' when the situation calls for it.',
+      'They chose to '+w+' carefully so nothing would go wrong.',
+      'You can '+w+' this when you write or speak about the idea.',
+      'She did not want to '+w+', but it was the only option left.'
     ];
     return opts[Math.abs(hash(w))%opts.length];
   }
@@ -366,11 +512,11 @@ function improveSentence(r){
   }
   // noun / default — real sentences, not definitions
   const opts=[
-    'The '+w+' sat on the table near the window.',
-    'We talked about the '+w+' for a long time.',
-    'A single '+w+' can change the whole story.',
-    'They found the '+w+' after searching for hours.',
-    'In class we learned about the '+w+'.'
+    'You can think of a '+w+' as something people discuss in real life or in school.',
+    'In a sentence, the '+w+' is the thing being named or talked about.',
+    'We talked about the '+w+' so everyone would understand the idea.',
+    'A clear example of a '+w+' helps students remember the meaning.',
+    'In class we used the word '+w+' when explaining the topic.'
   ];
   return opts[Math.abs(hash(w))%opts.length];
 }
@@ -403,20 +549,23 @@ function render(r){
   if(def){
     const parts=def.split(' · ').map(function(x){return x.trim();}).filter(Boolean);
     let defHtml=parts.map(function(p,i){return '<div class="def-line"><span class="def-num">'+(i+1)+'.</span>'+esc(p)+'</div>';}).join('');
-    h+='<div class="field"><div class="lab">Definition</div><div class="val">'+defHtml+'</div></div>';
+    h+='<div class="field" id="field-def"><div class="lab">Definition</div><div class="val" id="val-def">'+defHtml+'</div></div>';
+  } else {
+    h+='<div class="field" id="field-def"><div class="lab">Definition</div><div class="val" id="val-def"><span class="lu-muted">Loading…</span></div></div>';
   }
-  h+='<div class="field"><div class="lab">Example sentence</div><div class="val">'+esc(sentence)+'</div></div>';
-  h+='<div class="field syn"><div class="lab">Synonyms</div><div class="val">'+(syn.length?synLinks:'<span style="color:var(--muted)">None found</span>')+'</div></div>';
-  h+='<div class="field ant"><div class="lab">Antonyms</div><div class="val">'+(ant.length?antLinks:'<span style="color:var(--muted)">None found</span>')+'</div></div>';
+  h+='<div class="field" id="field-sent"><div class="lab">Example sentence</div><div class="val" id="val-sent">'+esc(sentence)+'</div></div>';
+  h+='<div class="field syn" id="field-syn"><div class="lab">Synonyms</div><div class="val" id="val-syn">'+(syn.length?synLinks:'<span style="color:var(--muted)">None found</span>')+'</div></div>';
+  h+='<div class="field ant" id="field-ant"><div class="lab">Antonyms</div><div class="val" id="val-ant">'+(ant.length?antLinks:'<span style="color:var(--muted)">None found</span>')+'</div></div>';
   
   
   
   h+='<div class="glinks">';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' definition" data-label="Definition">More: definition</button> ';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' synonyms" data-label="Synonyms">More: synonyms</button> ';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' antonyms" data-label="Antonyms">More: antonyms</button> ';
-  h+='<button type="button" class="g-open" data-q="'+esc(w)+' sentence example" data-label="Sentence">More: sentence</button>';
+  h+='<a href="'+gq(w+' definition')+'" target="_blank" rel="noopener">Google: definition</a> ';
+  h+='<a href="'+gq(w+' synonyms')+'" target="_blank" rel="noopener">Google: synonyms</a> ';
+  h+='<a href="'+gq(w+' antonyms')+'" target="_blank" rel="noopener">Google: antonyms</a> ';
+  h+='<a href="'+gq(w+' sentence example')+'" target="_blank" rel="noopener">Google: sentence</a>';
   h+='</div>';
+  
 
   if(isSnakeWord(w)){
     h+='<div class="snake-wrap"><h3>🐍 Snake Game</h3>';
@@ -441,7 +590,7 @@ function search(){
   const fixes={amature:'amateur',seperate:'separate',recieve:'receive',occured:'occurred',definately:'definitely',accomodate:'accommodate',enviroment:'environment',goverment:'government'};
   if(fixes[low]) term=fixes[low];
   const r=byWord.get(term.toLowerCase());
-  if(r){status.textContent='Found';out.innerHTML=render(r);if(isSnakeWord(r.w))setTimeout(startSnake,50);return;}
+  if(r){status.textContent='Found';out.innerHTML=render(r);enrichWord(r.w);if(isSnakeWord(r.w))setTimeout(startSnake,50);return;}
   const sug=suggest(term);
   if(sug.length){
     status.textContent='Did you mean?';

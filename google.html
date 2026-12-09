@@ -24,6 +24,49 @@ button#go{padding:.75rem 1.1rem;border:0;border-radius:12px;background:var(--acc
 .egg{position:absolute;top:10px;right:12px;font-size:1.6rem}
 footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:2rem}
 footer a{color:var(--accent)}
+
+#airNotesFab{position:fixed;top:10px;right:10px;z-index:100000;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#2a3548);background:var(--card,#1a2332);color:var(--accent,#5b9fd4);font-size:1.25rem;cursor:pointer;box-shadow:0 4px 14px #0005;display:flex;align-items:center;justify-content:center;line-height:1}
+#airNotesFab:hover{border-color:var(--accent,#5b9fd4)}
+#airNotesPanel{display:none;position:fixed;top:58px;right:10px;z-index:100001;width:min(320px,calc(100vw - 20px));background:var(--card,#1a2332);border:1px solid var(--border,#2a3548);border-radius:12px;box-shadow:0 8px 28px #0006;padding:.7rem;color:var(--text,#e8eef7);font-family:system-ui,sans-serif}
+#airNotesPanel.show{display:block}
+#airNotesPanel .an-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem}
+#airNotesPanel .an-head strong{font-size:.9rem;color:var(--accent,#5b9fd4)}
+#airNotesPanel .an-close{border:0;background:var(--border,#2a3548);color:var(--text,#e8eef7);border-radius:8px;padding:.25rem .5rem;cursor:pointer;font-weight:700}
+#airNotesSlots{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.45rem}
+#airNotesSlots button{flex:1;min-width:2.2rem;padding:.35rem 0;border-radius:8px;border:1px solid var(--border,#2a3548);background:#121a24;color:var(--text,#e8eef7);font-weight:700;cursor:pointer;font-size:.85rem}
+#airNotesSlots button.on{background:var(--accent,#5b9fd4);color:#041018;border-color:var(--accent,#5b9fd4)}
+#airNotesSlots button.has{box-shadow:inset 0 -2px 0 var(--syn,#6bcf9a)}
+#airNotesArea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--border,#2a3548);border-radius:8px;background:var(--bg,#0f1419);color:var(--text,#e8eef7);padding:.5rem;font-size:.9rem;font-family:system-ui,sans-serif;box-sizing:border-box}
+#airNotesActions{display:flex;gap:.35rem;margin-top:.4rem;flex-wrap:wrap}
+#airNotesActions button{padding:.35rem .6rem;border:0;border-radius:8px;background:var(--accent,#5b9fd4);color:#041018;font-weight:700;cursor:pointer;font-size:.8rem;font-family:inherit}
+#airNotesActions button.sec{background:var(--border,#2a3548);color:var(--text,#e8eef7)}
+#airNotesLabel{font-size:.75rem;color:var(--muted,#8b9bb4);margin-bottom:.25rem}
+
+
+:root,[data-theme="dark"]{--bg:#0f1419;--card:#1a2332;--text:#e8eef7;--muted:#8b9bb4;--accent:#5b9fd4;--syn:#6bcf9a;--ant:#e88a8a;--border:#2a3548}
+[data-theme="light"]{--bg:#f4f6f9;--card:#ffffff;--text:#1a2332;--muted:#5a6a80;--accent:#2b7bbf;--syn:#1a8f5c;--ant:#c44a4a;--border:#d0d7e2}
+[data-theme="sepia"]{--bg:#f4ecd8;--card:#fff8e7;--text:#3e3225;--muted:#7a6a55;--accent:#8b5a2b;--syn:#4a7c4a;--ant:#a04444;--border:#d4c4a8}
+[data-theme="ocean"]{--bg:#0a1628;--card:#12253d;--text:#e6f1ff;--muted:#7a9bb8;--accent:#3db8e8;--syn:#4ecf9a;--ant:#ff7b7b;--border:#1e3a55}
+[data-theme="midnight"]{--bg:#0b0b12;--card:#161625;--text:#ececf5;--muted:#8b8ba7;--accent:#8b7cf7;--syn:#6bcf9a;--ant:#ff6b8a;--border:#2a2a40}
+[data-theme="forest"]{--bg:#0d1510;--card:#15231a;--text:#e6f2ea;--muted:#7fa08c;--accent:#3dba7a;--syn:#8fd4a8;--ant:#e88a8a;--border:#24382c}
+[data-theme="rose"]{--bg:#1a1014;--card:#2a1820;--text:#fce8ef;--muted:#b08a9a;--accent:#e86b9a;--syn:#6bcf9a;--ant:#ff8a8a;--border:#3d2430}
+[data-theme="contrast"]{--bg:#000000;--card:#111111;--text:#ffffff;--muted:#bbbbbb;--accent:#ffff00;--syn:#00ff88;--ant:#ff4444;--border:#444444}
+#airSettingsFab{position:fixed;top:10px;left:10px;z-index:100000;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#2a3548);background:var(--card,#1a2332);color:var(--accent,#5b9fd4);font-size:1.2rem;cursor:pointer;box-shadow:0 4px 14px #0005;display:flex;align-items:center;justify-content:center;line-height:1}
+#airSettingsFab:hover{border-color:var(--accent,#5b9fd4)}
+#airSettingsPanel{display:none;position:fixed;top:58px;left:10px;z-index:100001;width:min(300px,calc(100vw - 20px));max-height:min(80vh,520px);overflow:auto;background:var(--card,#1a2332);border:1px solid var(--border,#2a3548);border-radius:12px;box-shadow:0 8px 28px #0006;padding:.75rem;color:var(--text,#e8eef7);font-family:system-ui,sans-serif}
+#airSettingsPanel.show{display:block}
+#airSettingsPanel .as-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+#airSettingsPanel .as-head strong{font-size:.95rem;color:var(--accent,#5b9fd4)}
+#airSettingsPanel .as-close{border:0;background:var(--border,#2a3548);color:var(--text,#e8eef7);border-radius:8px;padding:.25rem .55rem;cursor:pointer;font-weight:700}
+#airSettingsPanel .as-lab{font-size:.72rem;font-weight:800;color:var(--muted,#8b9bb4);text-transform:uppercase;margin:.55rem 0 .3rem}
+#airSettingsPanel .as-themes{display:flex;flex-wrap:wrap;gap:.35rem}
+#airSettingsPanel .as-themes button{padding:.35rem .55rem;border-radius:8px;border:1px solid var(--border,#2a3548);background:var(--bg,#0f1419);color:var(--text,#e8eef7);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit}
+#airSettingsPanel .as-themes button.on{background:var(--accent,#5b9fd4);color:#041018;border-color:var(--accent,#5b9fd4)}
+#airSettingsPanel .as-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem 0;font-size:.88rem}
+#airSettingsPanel .as-row label{display:flex;align-items:center;gap:.45rem;cursor:pointer}
+#airSettingsPanel input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--accent,#5b9fd4)}
+#airSettingsPanel .as-note{font-size:.72rem;color:var(--muted,#8b9bb4);margin-top:.5rem;line-height:1.35}
+
 </style></head><body>
 <div class="wrap">
   <div class="logo">
@@ -74,4 +117,210 @@ function search(){
 }
 document.getElementById('go').addEventListener('click',search);
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
-</script></body></html>
+</script>
+<button type="button" id="airNotesFab" title="Notes" aria-label="Notes">📝</button>
+<div id="airNotesPanel" role="dialog" aria-label="Notes">
+  <div class="an-head"><strong>Notes</strong><button type="button" class="an-close" id="airNotesClose">✕</button></div>
+  <div id="airNotesSlots"></div>
+  <div id="airNotesLabel">Slot 1</div>
+  <textarea id="airNotesArea" placeholder="Type a simple note…"></textarea>
+  <div id="airNotesActions">
+    <button type="button" id="airNotesExport">Export .txt</button>
+    <button type="button" class="sec" id="airNotesClearSlot">Clear slot</button>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  var SLOT=1, N=5;
+  function key(i){ return 'airNoteSlot'+i; }
+  function load(i){ try{ return localStorage.getItem(key(i))||''; }catch(e){ return ''; } }
+  function save(i,v){ try{ localStorage.setItem(key(i), v); }catch(e){} }
+  function has(i){ return !!(load(i)||'').trim(); }
+  function paintSlots(){
+    var box=document.getElementById('airNotesSlots');
+    if(!box) return;
+    box.innerHTML='';
+    for(var i=1;i<=N;i++){
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent=String(i);
+      if(i===SLOT) b.classList.add('on');
+      if(has(i)) b.classList.add('has');
+      (function(n){ b.onclick=function(){ selectSlot(n); }; })(i);
+      box.appendChild(b);
+    }
+  }
+  function selectSlot(n){
+    SLOT=n;
+    var area=document.getElementById('airNotesArea');
+    var lab=document.getElementById('airNotesLabel');
+    if(area) area.value=load(n);
+    if(lab) lab.textContent='Slot '+n;
+    paintSlots();
+  }
+  function boot(){
+    if(!document.getElementById('airNotesFab')) return;
+    var vis=false;
+    try{ vis=localStorage.getItem('airNotesVisible')==='1'; }catch(e){}
+    var fab=document.getElementById('airNotesFab');
+    var panel=document.getElementById('airNotesPanel');
+    if(fab) fab.style.display = vis ? 'flex' : 'none';
+    if(panel && !vis) panel.classList.remove('show');
+    paintSlots();
+    selectSlot(1);
+    var fab=document.getElementById('airNotesFab');
+    var panel=document.getElementById('airNotesPanel');
+    if(fab) fab.onclick=function(){ panel.classList.toggle('show'); };
+    var cl=document.getElementById('airNotesClose');
+    if(cl) cl.onclick=function(){ panel.classList.remove('show'); };
+    var area=document.getElementById('airNotesArea');
+    if(area) area.addEventListener('input', function(){ save(SLOT, this.value); paintSlots(); });
+    var clr=document.getElementById('airNotesClearSlot');
+    if(clr) clr.onclick=function(){
+      if(!confirm('Clear slot '+SLOT+'?')) return;
+      save(SLOT,'');
+      if(area) area.value='';
+      paintSlots();
+    };
+    var exp=document.getElementById('airNotesExport');
+    if(exp) exp.onclick=function(){
+      var lines=[];
+      for(var i=1;i<=N;i++){
+        var t=load(i);
+        if(t.trim()) lines.push('--- Slot '+i+' ---\n'+t+'\n');
+      }
+      var blob=new Blob([lines.join('\n')||'(empty)'],{type:'text/plain'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='air-notes.txt';
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },400);
+    };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+
+<button type="button" id="airSettingsFab" title="Settings" aria-label="Settings">⚙️</button>
+<div id="airSettingsPanel" role="dialog" aria-label="Settings">
+  <div class="as-head"><strong>Settings</strong><button type="button" class="as-close" id="airSettingsClose">✕</button></div>
+  <div class="as-lab">Theme</div>
+  <div class="as-themes" id="settingsThemes">
+    <button type="button" data-theme="dark">Dark</button>
+    <button type="button" data-theme="light">Light</button>
+    <button type="button" data-theme="sepia">Sepia</button>
+    <button type="button" data-theme="ocean">Ocean</button>
+    <button type="button" data-theme="midnight">Midnight</button>
+    <button type="button" data-theme="forest">Forest</button>
+    <button type="button" data-theme="rose">Rose</button>
+    <button type="button" data-theme="contrast">Contrast</button>
+  </div>
+  <div class="as-lab">Display</div>
+  <div class="as-row"><label><input type="checkbox" id="setShowNotes"> Show notes icon</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setSimpleMode"> Simple mode (2–3 defs)</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setShowWotd"> Word of the Day</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setShowRecent"> Recent lookups</label></div>
+  <p class="as-note">Settings & notes save in this browser and apply on Lite, Full, Google It, and Games.</p>
+</div>
+
+
+<script>
+(function(){
+  var THEMES=['dark','light','sepia','ocean','midnight','forest','rose','contrast'];
+  function get(k, def){
+    try{ var v=localStorage.getItem(k); return v===null?def:v; }catch(e){ return def; }
+  }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function applyTheme(name){
+    if(THEMES.indexOf(name)<0) name='dark';
+    document.documentElement.setAttribute('data-theme', name);
+    set('airTheme', name);
+    document.querySelectorAll('#settingsThemes button, #themeBar button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-theme')===name);
+    });
+  }
+  function applyNotesVisible(){
+    var on=get('airNotesVisible','0')==='1';
+    var fab=document.getElementById('airNotesFab');
+    var panel=document.getElementById('airNotesPanel');
+    if(fab) fab.style.display = on ? 'flex' : 'none';
+    if(panel && !on) panel.classList.remove('show');
+    var cb=document.getElementById('setShowNotes');
+    if(cb) cb.checked=on;
+    var legacy=document.getElementById('showNotes');
+    if(legacy) legacy.checked=on;
+  }
+  function applySimple(){
+    var on=get('airSimple','1')!=='0';
+    var cb=document.getElementById('setSimpleMode');
+    if(cb) cb.checked=on;
+    var legacy=document.getElementById('simpleMode');
+    if(legacy) legacy.checked=on;
+  }
+  function applyWotd(){
+    var on=get('airShowWotd','1')!=='0';
+    var el=document.getElementById('wotd');
+    if(el) el.style.display = on ? '' : 'none';
+    var cb=document.getElementById('setShowWotd');
+    if(cb) cb.checked=on;
+  }
+  function applyRecent(){
+    var on=get('airShowRecent','1')!=='0';
+    var el=document.getElementById('recentBox');
+    if(el) el.style.display = on ? '' : 'none';
+    var cb=document.getElementById('setShowRecent');
+    if(cb) cb.checked=on;
+  }
+  function bootSettings(){
+    // remove duplicate fabs if any
+    var fabs=document.querySelectorAll('#airSettingsFab');
+    for(var i=1;i<fabs.length;i++) fabs[i].remove();
+    var panels=document.querySelectorAll('#airSettingsPanel');
+    for(var j=1;j<panels.length;j++) panels[j].remove();
+
+    applyTheme(get('airTheme','dark'));
+    applyNotesVisible();
+    applySimple();
+    applyWotd();
+    applyRecent();
+
+    var fab=document.getElementById('airSettingsFab');
+    var panel=document.getElementById('airSettingsPanel');
+    var close=document.getElementById('airSettingsClose');
+    if(fab && panel){
+      fab.onclick=function(e){ e.stopPropagation(); panel.classList.toggle('show'); };
+    }
+    if(close && panel) close.onclick=function(){ panel.classList.remove('show'); };
+
+    document.querySelectorAll('#settingsThemes button').forEach(function(b){
+      b.onclick=function(){ applyTheme(b.getAttribute('data-theme')); };
+    });
+
+    var sn=document.getElementById('setShowNotes');
+    if(sn) sn.onchange=function(){
+      set('airNotesVisible', sn.checked?'1':'0');
+      applyNotesVisible();
+    };
+    var sm=document.getElementById('setSimpleMode');
+    if(sm) sm.onchange=function(){
+      set('airSimple', sm.checked?'1':'0');
+      applySimple();
+      try{
+        if(typeof search==='function' && document.getElementById('q') && (document.getElementById('q').value||'').trim()) search();
+      }catch(e){}
+    };
+    var sw=document.getElementById('setShowWotd');
+    if(sw) sw.onchange=function(){ set('airShowWotd', sw.checked?'1':'0'); applyWotd(); };
+    var sr=document.getElementById('setShowRecent');
+    if(sr) sr.onchange=function(){ set('airShowRecent', sr.checked?'1':'0'); applyRecent(); };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootSettings);
+  else bootSettings();
+})();
+</script>
+
+</body></html>

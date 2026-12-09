@@ -221,10 +221,6 @@ footer a{color:var(--accent)}
     <button type="button" data-theme="sepia">Sepia</button>
     <button type="button" data-theme="ocean">Ocean</button>
   </div>
-  <div class="tools-bar">
-    <a href="games.html">Games</a>
-    <button type="button" class="notes-btn" id="notesToggle" style="display:none">Notes</button>
-  </div>
   <div id="notesPanel" style="display:none!important">
     <h3>Quick notes</h3>
     <textarea id="notesArea" placeholder="Type a quick note…"></textarea>
@@ -234,12 +230,12 @@ footer a{color:var(--accent)}
       <button type="button" class="secondary" id="notesClose">Close</button>
     </div>
   </div>
-  <div class="wotd" id="wotd" style="display:none!important">
+  <div class="wotd" id="wotd">
     <div class="lab">Word of the Day</div>
     <a href="#" id="wotdWord">…</a>
     <div class="hint" id="wotdHint"></div>
   </div>
-  <div class="recent" id="recentBox" style="display:none!important">
+  <div class="recent" id="recentBox">
     <div class="lab">Recent lookups</div>
     <div class="recent-list" id="recentList"></div>
   </div>
@@ -937,7 +933,7 @@ try{ renderRecent(); setupWotd(); }catch(e){ console.warn(e); }
 </div>
 
 
-<button type="button" id="airNotesFab" style="display:none!important" title="Notes" aria-label="Notes">📝</button>
+<button type="button" id="airNotesFab" title="Notes" aria-label="Notes">📝</button>
 <div id="airNotesPanel" role="dialog" aria-label="Notes">
   <div class="an-head"><strong>Notes</strong><button type="button" class="an-close" id="airNotesClose">✕</button></div>
   <div id="airNotesSlots"></div>
@@ -1025,7 +1021,7 @@ try{ renderRecent(); setupWotd(); }catch(e){ console.warn(e); }
 
 
 
-<button type="button" id="airSettingsFab" style="display:none!important" title="Settings" aria-label="Settings">⚙️</button>
+<button type="button" id="airSettingsFab" title="Settings" aria-label="Settings">⚙️</button>
 <div id="airSettingsPanel" role="dialog" aria-label="Settings">
   <div class="as-head"><strong>Settings</strong><button type="button" class="as-close" id="airSettingsClose">✕</button></div>
   <div class="as-lab">Theme</div>
@@ -1041,7 +1037,7 @@ try{ renderRecent(); setupWotd(); }catch(e){ console.warn(e); }
   </div>
   <div class="as-lab">Display</div>
   <div class="as-row"><label><input type="checkbox" id="setShowNotes"> Show notes icon</label></div>
-  <div class="as-row"><label><input type="checkbox" id="setSimpleMode"> Simple mode (2–3 defs)</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setSimpleMode" checked> Simple mode (2–3 defs)</label></div>
   <div class="as-row"><label><input type="checkbox" id="setShowWotd"> Word of the Day</label></div>
   <div class="as-row"><label><input type="checkbox" id="setShowRecent"> Recent lookups</label></div>
   <p class="as-note">Settings & notes save in this browser and apply on Lite, Full, Google It, and Games.</p>
@@ -1158,60 +1154,92 @@ try{ renderRecent(); setupWotd(); }catch(e){ console.warn(e); }
 
 <script>
 (function(){
-  // Always hide notes + settings icons on Normal home (use footer Settings)
-  function hideHomeIcons(){
-    var s=document.getElementById('airSettingsFab');
-    var n=document.getElementById('airNotesFab');
-    if(s) s.style.setProperty('display','none','important');
-    if(n) n.style.setProperty('display','none','important');
+  function get(k, def){
+    try{ var v=localStorage.getItem(k); return v===null?def:v; }catch(e){ return def; }
   }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  function isSimple(){ return get('airSimple','1')!=='0'; }
+
+  function applySimpleChrome(){
+    var simple = isSimple();
+    var wotd = document.getElementById('wotd');
+    var recent = document.getElementById('recentBox');
+    var settingsFab = document.getElementById('airSettingsFab');
+    var notesFab = document.getElementById('airNotesFab');
+    var notesPanel = document.getElementById('airNotesPanel');
+
+    // Simple mode HIDES these; Normal (simple off) SHOWS them
+    if(wotd) wotd.style.display = simple ? 'none' : '';
+    if(recent) recent.style.display = simple ? 'none' : '';
+    if(settingsFab) settingsFab.style.display = simple ? 'none' : 'flex';
+
+    // Notes icon: only if not simple AND user enabled notes in settings
+    var notesOn = get('airNotesVisible','0')==='1';
+    if(notesFab) notesFab.style.display = (!simple && notesOn) ? 'flex' : 'none';
+    if(notesPanel && (simple || !notesOn)) notesPanel.classList.remove('show');
+
+    var setSm = document.getElementById('setSimpleMode');
+    if(setSm) setSm.checked = simple;
+    var sm = document.getElementById('simpleMode');
+    if(sm) sm.checked = simple;
+  }
+
   function openSettings(){
-    hideHomeIcons();
-    var panel=document.getElementById('airSettingsPanel');
+    var panel = document.getElementById('airSettingsPanel');
     if(panel) panel.classList.add('show');
   }
-  function bootHome(){
-    hideHomeIcons();
-    var link=document.getElementById('openSettingsLink');
-    if(link) link.onclick=function(e){ e.preventDefault(); openSettings(); };
 
-    // One-time simple mode question (force once with new key)
-    var asked=false;
-    try{ asked=localStorage.getItem('airAskedSimpleV2')==='1'; }catch(e){}
+  function bootHome(){
+    applySimpleChrome();
+
+    var link = document.getElementById('openSettingsLink');
+    if(link) link.onclick = function(e){ e.preventDefault(); openSettings(); };
+
+    // One-time simple mode question — default answer path is NO (not simple)
+    var asked = get('airAskedSimpleV2','0')==='1';
     if(!asked){
-      var ask=document.getElementById('airSimpleAsk');
+      var ask = document.getElementById('airSimpleAsk');
       if(ask) ask.classList.add('show');
       function finish(simpleOn){
-        try{
-          localStorage.setItem('airAskedSimpleV2','1');
-          localStorage.setItem('airSimple', simpleOn?'1':'0');
-        }catch(e){}
-        var sm=document.getElementById('simpleMode');
-        if(sm) sm.checked=!!simpleOn;
-        var setSm=document.getElementById('setSimpleMode');
-        if(setSm) setSm.checked=!!simpleOn;
+        set('airAskedSimpleV2','1');
+        set('airSimple', simpleOn ? '1' : '0');
+        applySimpleChrome();
         if(ask) ask.classList.remove('show');
+        try{
+          if(typeof search==='function' && document.getElementById('q') && (document.getElementById('q').value||'').trim()) search();
+        }catch(e){}
       }
-      var y=document.getElementById('airSimpleYes');
-      var n=document.getElementById('airSimpleNo');
-      if(y) y.onclick=function(){ finish(true); };
-      if(n) n.onclick=function(){ finish(false); };
+      var y = document.getElementById('airSimpleYes');
+      var n = document.getElementById('airSimpleNo');
+      if(y) y.onclick = function(){ finish(true); };
+      if(n) n.onclick = function(){ finish(false); };
     }
 
-    // When settings opens show notes checkbox, applying notes should NOT show fab on this page
-    // Override: notes icon never on Normal home
-    var sn=document.getElementById('setShowNotes');
+    // When simple toggled from settings, update chrome
+    var setSm = document.getElementById('setSimpleMode');
+    if(setSm){
+      setSm.addEventListener('change', function(){
+        set('airSimple', setSm.checked ? '1' : '0');
+        applySimpleChrome();
+        try{
+          if(typeof search==='function' && document.getElementById('q') && (document.getElementById('q').value||'').trim()) search();
+        }catch(e){}
+      });
+    }
+    var sn = document.getElementById('setShowNotes');
     if(sn){
-      sn.onchange=function(){
-        try{ localStorage.setItem('airNotesVisible', sn.checked?'1':'0'); }catch(e){}
-        // do not show fab on Normal home
-        hideHomeIcons();
-      };
+      sn.addEventListener('change', function(){
+        set('airNotesVisible', sn.checked ? '1' : '0');
+        applySimpleChrome();
+      });
     }
   }
+
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootHome);
   else setTimeout(bootHome, 0);
 })();
 </script>
+
 
 </body></html>

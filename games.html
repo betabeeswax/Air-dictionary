@@ -53,6 +53,49 @@ canvas{background:#0a0e14;border-radius:8px;display:block;margin:0 auto;max-widt
 input[type=number],input[type=text]{padding:.45rem;border-radius:8px;border:1px solid var(--border);background:#121a24;color:var(--text);width:120px;text-align:center}
 footer{text-align:center;color:var(--muted);font-size:.72rem;margin-top:.8rem;flex-shrink:0}
 footer a{color:var(--accent)}
+
+#airNotesFab{position:fixed;top:10px;right:10px;z-index:100000;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#2a3548);background:var(--card,#1a2332);color:var(--accent,#5b9fd4);font-size:1.25rem;cursor:pointer;box-shadow:0 4px 14px #0005;display:flex;align-items:center;justify-content:center;line-height:1}
+#airNotesFab:hover{border-color:var(--accent,#5b9fd4)}
+#airNotesPanel{display:none;position:fixed;top:58px;right:10px;z-index:100001;width:min(320px,calc(100vw - 20px));background:var(--card,#1a2332);border:1px solid var(--border,#2a3548);border-radius:12px;box-shadow:0 8px 28px #0006;padding:.7rem;color:var(--text,#e8eef7);font-family:system-ui,sans-serif}
+#airNotesPanel.show{display:block}
+#airNotesPanel .an-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem}
+#airNotesPanel .an-head strong{font-size:.9rem;color:var(--accent,#5b9fd4)}
+#airNotesPanel .an-close{border:0;background:var(--border,#2a3548);color:var(--text,#e8eef7);border-radius:8px;padding:.25rem .5rem;cursor:pointer;font-weight:700}
+#airNotesSlots{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.45rem}
+#airNotesSlots button{flex:1;min-width:2.2rem;padding:.35rem 0;border-radius:8px;border:1px solid var(--border,#2a3548);background:#121a24;color:var(--text,#e8eef7);font-weight:700;cursor:pointer;font-size:.85rem}
+#airNotesSlots button.on{background:var(--accent,#5b9fd4);color:#041018;border-color:var(--accent,#5b9fd4)}
+#airNotesSlots button.has{box-shadow:inset 0 -2px 0 var(--syn,#6bcf9a)}
+#airNotesArea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--border,#2a3548);border-radius:8px;background:var(--bg,#0f1419);color:var(--text,#e8eef7);padding:.5rem;font-size:.9rem;font-family:system-ui,sans-serif;box-sizing:border-box}
+#airNotesActions{display:flex;gap:.35rem;margin-top:.4rem;flex-wrap:wrap}
+#airNotesActions button{padding:.35rem .6rem;border:0;border-radius:8px;background:var(--accent,#5b9fd4);color:#041018;font-weight:700;cursor:pointer;font-size:.8rem;font-family:inherit}
+#airNotesActions button.sec{background:var(--border,#2a3548);color:var(--text,#e8eef7)}
+#airNotesLabel{font-size:.75rem;color:var(--muted,#8b9bb4);margin-bottom:.25rem}
+
+
+:root,[data-theme="dark"]{--bg:#0f1419;--card:#1a2332;--text:#e8eef7;--muted:#8b9bb4;--accent:#5b9fd4;--syn:#6bcf9a;--ant:#e88a8a;--border:#2a3548}
+[data-theme="light"]{--bg:#f4f6f9;--card:#ffffff;--text:#1a2332;--muted:#5a6a80;--accent:#2b7bbf;--syn:#1a8f5c;--ant:#c44a4a;--border:#d0d7e2}
+[data-theme="sepia"]{--bg:#f4ecd8;--card:#fff8e7;--text:#3e3225;--muted:#7a6a55;--accent:#8b5a2b;--syn:#4a7c4a;--ant:#a04444;--border:#d4c4a8}
+[data-theme="ocean"]{--bg:#0a1628;--card:#12253d;--text:#e6f1ff;--muted:#7a9bb8;--accent:#3db8e8;--syn:#4ecf9a;--ant:#ff7b7b;--border:#1e3a55}
+[data-theme="midnight"]{--bg:#0b0b12;--card:#161625;--text:#ececf5;--muted:#8b8ba7;--accent:#8b7cf7;--syn:#6bcf9a;--ant:#ff6b8a;--border:#2a2a40}
+[data-theme="forest"]{--bg:#0d1510;--card:#15231a;--text:#e6f2ea;--muted:#7fa08c;--accent:#3dba7a;--syn:#8fd4a8;--ant:#e88a8a;--border:#24382c}
+[data-theme="rose"]{--bg:#1a1014;--card:#2a1820;--text:#fce8ef;--muted:#b08a9a;--accent:#e86b9a;--syn:#6bcf9a;--ant:#ff8a8a;--border:#3d2430}
+[data-theme="contrast"]{--bg:#000000;--card:#111111;--text:#ffffff;--muted:#bbbbbb;--accent:#ffff00;--syn:#00ff88;--ant:#ff4444;--border:#444444}
+#airSettingsFab{position:fixed;top:10px;left:10px;z-index:100000;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#2a3548);background:var(--card,#1a2332);color:var(--accent,#5b9fd4);font-size:1.2rem;cursor:pointer;box-shadow:0 4px 14px #0005;display:flex;align-items:center;justify-content:center;line-height:1}
+#airSettingsFab:hover{border-color:var(--accent,#5b9fd4)}
+#airSettingsPanel{display:none;position:fixed;top:58px;left:10px;z-index:100001;width:min(300px,calc(100vw - 20px));max-height:min(80vh,520px);overflow:auto;background:var(--card,#1a2332);border:1px solid var(--border,#2a3548);border-radius:12px;box-shadow:0 8px 28px #0006;padding:.75rem;color:var(--text,#e8eef7);font-family:system-ui,sans-serif}
+#airSettingsPanel.show{display:block}
+#airSettingsPanel .as-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+#airSettingsPanel .as-head strong{font-size:.95rem;color:var(--accent,#5b9fd4)}
+#airSettingsPanel .as-close{border:0;background:var(--border,#2a3548);color:var(--text,#e8eef7);border-radius:8px;padding:.25rem .55rem;cursor:pointer;font-weight:700}
+#airSettingsPanel .as-lab{font-size:.72rem;font-weight:800;color:var(--muted,#8b9bb4);text-transform:uppercase;margin:.55rem 0 .3rem}
+#airSettingsPanel .as-themes{display:flex;flex-wrap:wrap;gap:.35rem}
+#airSettingsPanel .as-themes button{padding:.35rem .55rem;border-radius:8px;border:1px solid var(--border,#2a3548);background:var(--bg,#0f1419);color:var(--text,#e8eef7);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit}
+#airSettingsPanel .as-themes button.on{background:var(--accent,#5b9fd4);color:#041018;border-color:var(--accent,#5b9fd4)}
+#airSettingsPanel .as-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem 0;font-size:.88rem}
+#airSettingsPanel .as-row label{display:flex;align-items:center;gap:.45rem;cursor:pointer}
+#airSettingsPanel input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--accent,#5b9fd4)}
+#airSettingsPanel .as-note{font-size:.72rem;color:var(--muted,#8b9bb4);margin-top:.5rem;line-height:1.35}
+
 </style>
 </head><body>
 <div class="wrap">
@@ -199,6 +242,14 @@ backBtn.onclick = function(){
   document.querySelector('h1').style.display = 'block';
   currentGame = null;
 };
+var restartBtn = document.getElementById('restartBtn');
+if(restartBtn){
+  restartBtn.onclick = function(){
+    if(!currentGame) return;
+    var g = GAMES.find(function(x){ return x.id === currentGame; });
+    if(g) startGame(g);
+  };
+}
 
 // Difficulty buttons — only restart current game if it needs diff
 document.querySelectorAll('#diffBar button[data-d]').forEach(function(btn){
@@ -220,7 +271,11 @@ const F = {};
 F.snake = function(){
   const c = cv(320,256), ctx = c.getContext('2d');
   const S=16, C=20, R=16, spd = Math.max(50, 140/D.spd);
-  document.getElementById('ctrls').innerHTML = '<button type="button" data-d="u">↑</button><button type="button" data-d="l">←</button><button type="button" data-d="d">↓</button><button type="button" data-d="r">→</button>';
+  document.getElementById('ctrls').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:6px">'+
+    '<button type="button" data-d="u" style="grid-column:2;min-height:48px;font-size:1.2rem">↑</button>'+
+    '<button type="button" data-d="l" style="grid-column:1;min-height:48px;font-size:1.2rem">←</button>'+
+    '<button type="button" data-d="d" style="grid-column:2;min-height:48px;font-size:1.2rem">↓</button>'+
+    '<button type="button" data-d="r" style="grid-column:3;min-height:48px;font-size:1.2rem">→</button></div>';
   let sn=[{x:10,y:8}], dir={x:1,y:0}, food={x:15,y:8}, score=0, ok=1;
   function place(){ food={x:Math.floor(Math.random()*C),y:Math.floor(Math.random()*R)}; if(sn.some(function(s){return s.x===food.x&&s.y===food.y;})) place(); }
   function draw(){
@@ -313,39 +368,104 @@ F.maze = function(){
 };
 
 F.platform = function(){
-  const c=cv(360,240), ctx=c.getContext('2d');
-  const g=0.4*D.spd;
-  document.getElementById('ctrls').innerHTML='<span style="color:var(--muted);font-size:.75rem">← → move · Space jump</span>';
-  const plats=[{x:0,y:220,w:360,h:20},{x:30,y:165,w:70,h:12},{x:140,y:125,w:70,h:12},{x:250,y:85,w:70,h:12},{x:60,y:55,w:50,h:12}];
-  let p={x:20,y:180,vx:0,vy:0,w:14,h:18,on:0};
-  let coins=[{x:55,y:145},{x:165,y:105},{x:275,y:65},{x:80,y:35}];
-  let got=0, keys={};
-  window.onkeydown=function(e){ keys[e.key]=1; if(['ArrowLeft','ArrowRight',' ','ArrowUp'].indexOf(e.key)>=0) e.preventDefault(); };
+  const W=360,H=260, c=cv(W,H), ctx=c.getContext('2d');
+  const grav=0.45*D.spd;
+  document.getElementById('ctrls').innerHTML=
+    '<div style="display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-top:.35rem">'+
+    '<button type="button" data-pk="L" style="min-width:56px;min-height:44px;font-size:1.1rem">←</button>'+
+    '<button type="button" data-pk="J" style="min-width:72px;min-height:44px;font-size:1rem">Jump</button>'+
+    '<button type="button" data-pk="R" style="min-width:56px;min-height:44px;font-size:1.1rem">→</button></div>'+
+    '<div style="color:var(--muted);font-size:.72rem;margin-top:.25rem;text-align:center">Collect coins · reach the flag · avoid red hazards</div>';
+  const plats=[
+    {x:0,y:240,w:360,h:20},
+    {x:20,y:190,w:80,h:12},{x:120,y:155,w:70,h:12},{x:220,y:120,w:70,h:12},
+    {x:40,y:100,w:55,h:12},{x:150,y:70,w:60,h:12},{x:270,y:50,w:70,h:12},
+    {x:300,y:190,w:50,h:12}
+  ];
+  const hazards=[{x:180,y:228,w:30,h:12},{x:95,y:143,w:20,h:12}];
+  const flag={x:300,y:20,w:8,h:30};
+  let p={x:16,y:200,vx:0,vy:0,w:14,h:18,on:0};
+  let coins=[{x:50,y:170},{x:145,y:135},{x:245,y:100},{x:60,y:80},{x:170,y:50},{x:300,y:30}];
+  let got=0, lives=3, keys={}, won=false, dead=false;
+  function resetPos(){ p.x=16; p.y=200; p.vx=0; p.vy=0; }
+  window.onkeydown=function(e){
+    keys[e.key]=1;
+    if(['ArrowLeft','ArrowRight',' ','ArrowUp','a','d','w'].indexOf(e.key)>=0) e.preventDefault();
+  };
   window.onkeyup=function(e){ keys[e.key]=0; };
+  document.querySelectorAll('[data-pk]').forEach(function(btn){
+    var code=btn.getAttribute('data-pk');
+    function down(ev){ ev.preventDefault(); if(code==='L') keys._L=1; if(code==='R') keys._R=1; if(code==='J') keys._J=1; }
+    function up(ev){ ev.preventDefault(); if(code==='L') keys._L=0; if(code==='R') keys._R=0; if(code==='J') keys._J=0; }
+    btn.addEventListener('mousedown', down); btn.addEventListener('mouseup', up); btn.addEventListener('mouseleave', up);
+    btn.addEventListener('touchstart', down, {passive:false}); btn.addEventListener('touchend', up);
+  });
+  function rectHit(a,b){
+    return a.x<a.x+a.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y && a.x<b.x+b.w;
+  }
   function loop(){
-    p.vx = (keys.ArrowLeft||keys.a?-3:0)+(keys.ArrowRight||keys.d?3:0);
-    if((keys[' ']||keys.ArrowUp||keys.w)&&p.on) p.vy=-7.5/Math.sqrt(D.spd);
-    p.vy+=g; p.x+=p.vx; p.y+=p.vy; p.on=0;
-    if(p.x<0)p.x=0; if(p.x>346)p.x=346;
-    for(let i=0;i<plats.length;i++){
-      const pl=plats[i];
-      if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&p.y+p.h>pl.y&&p.y+p.h<pl.y+16&&p.vy>=0){ p.y=pl.y-p.h; p.vy=0; p.on=1; }
+    if(won||dead) return;
+    var left=keys.ArrowLeft||keys.a||keys._L;
+    var right=keys.ArrowRight||keys.d||keys._R;
+    var jump=keys[' ']||keys.ArrowUp||keys.w||keys._J;
+    p.vx = (left?-3.2:0)+(right?3.2:0);
+    if(jump && p.on) p.vy = -8.2/Math.sqrt(Math.max(0.8,D.spd));
+    p.vy += grav;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.on = 0;
+    if(p.x<0) p.x=0;
+    if(p.x>W-p.w) p.x=W-p.w;
+    for(var i=0;i<plats.length;i++){
+      var pl=plats[i];
+      if(p.x+p.w>pl.x && p.x<pl.x+pl.w && p.y+p.h>pl.y && p.y+p.h<pl.y+18 && p.vy>=0){
+        p.y=pl.y-p.h; p.vy=0; p.on=1;
+      }
     }
-    if(p.y>250){ p.x=20; p.y=180; p.vy=0; }
+    for(var h=0;h<hazards.length;h++){
+      var hz=hazards[h];
+      if(p.x+p.w>hz.x && p.x<hz.x+hz.w && p.y+p.h>hz.y && p.y<hz.y+hz.h){
+        lives--;
+        if(lives<=0){ dead=true; sc('Out of lives · '+got+' coins · '+diffName); return; }
+        resetPos();
+      }
+    }
+    if(p.y>H+20){
+      lives--;
+      if(lives<=0){ dead=true; sc('Out of lives · '+got+' coins · '+diffName); return; }
+      resetPos();
+    }
     coins = coins.filter(function(co){
-      if(Math.hypot(p.x+7-co.x,p.y+9-co.y)<14){ got++; return false; }
+      if(Math.hypot(p.x+7-co.x, p.y+9-co.y)<13){ got++; return false; }
       return true;
     });
-    if(!coins.length){ sc('YOU WIN! · '+diffName); return; }
-    ctx.fillStyle='#0a0e14'; ctx.fillRect(0,0,360,240);
-    ctx.fillStyle='#2a3548'; plats.forEach(function(pl){ ctx.fillRect(pl.x,pl.y,pl.w,pl.h); });
-    ctx.fillStyle='#e8d44d'; coins.forEach(function(co){ ctx.beginPath(); ctx.arc(co.x,co.y,6,0,7); ctx.fill(); });
+    if(p.x+p.w>flag.x && p.x<flag.x+20 && p.y+p.h>flag.y && p.y<flag.y+flag.h){
+      won=true;
+      sc('YOU WIN! '+got+' coins · '+diffName);
+      return;
+    }
+    ctx.fillStyle='#0a0e14'; ctx.fillRect(0,0,W,H);
+    // sky grid
+    ctx.fillStyle='#121a24';
+    for(var gx=0;gx<W;gx+=24) ctx.fillRect(gx,0,1,H);
+    ctx.fillStyle='#3d4f66';
+    plats.forEach(function(pl){ ctx.fillRect(pl.x,pl.y,pl.w,pl.h); });
+    ctx.fillStyle='#e88a8a';
+    hazards.forEach(function(hz){ ctx.fillRect(hz.x,hz.y,hz.w,hz.h); });
+    ctx.fillStyle='#e8d44d';
+    coins.forEach(function(co){ ctx.beginPath(); ctx.arc(co.x,co.y,5,0,Math.PI*2); ctx.fill(); });
+    // flag
+    ctx.fillStyle='#6bcf9a'; ctx.fillRect(flag.x, flag.y, 4, flag.h);
+    ctx.fillStyle='#5b9fd4'; ctx.fillRect(flag.x+4, flag.y, 16, 10);
+    // player
     ctx.fillStyle='#5b9fd4'; ctx.fillRect(p.x,p.y,p.w,p.h);
-    sc('Coins '+got+'/4 · '+diffName);
+    ctx.fillStyle='#e8eef7'; ctx.fillRect(p.x+3,p.y+3,3,3); ctx.fillRect(p.x+8,p.y+3,3,3);
+    sc('Coins '+got+' · Lives '+lives+' · '+diffName+' · reach flag');
     raf=requestAnimationFrame(loop);
   }
   loop();
 };
+
 
 F.memory = function(){
   const n = diffName==='easy'?6 : (diffName==='impossible'?10:8);
@@ -1039,4 +1159,210 @@ F.boss = function(){
 
 })();
 </script>
+
+<button type="button" id="airNotesFab" title="Notes" aria-label="Notes">📝</button>
+<div id="airNotesPanel" role="dialog" aria-label="Notes">
+  <div class="an-head"><strong>Notes</strong><button type="button" class="an-close" id="airNotesClose">✕</button></div>
+  <div id="airNotesSlots"></div>
+  <div id="airNotesLabel">Slot 1</div>
+  <textarea id="airNotesArea" placeholder="Type a simple note…"></textarea>
+  <div id="airNotesActions">
+    <button type="button" id="airNotesExport">Export .txt</button>
+    <button type="button" class="sec" id="airNotesClearSlot">Clear slot</button>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  var SLOT=1, N=5;
+  function key(i){ return 'airNoteSlot'+i; }
+  function load(i){ try{ return localStorage.getItem(key(i))||''; }catch(e){ return ''; } }
+  function save(i,v){ try{ localStorage.setItem(key(i), v); }catch(e){} }
+  function has(i){ return !!(load(i)||'').trim(); }
+  function paintSlots(){
+    var box=document.getElementById('airNotesSlots');
+    if(!box) return;
+    box.innerHTML='';
+    for(var i=1;i<=N;i++){
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent=String(i);
+      if(i===SLOT) b.classList.add('on');
+      if(has(i)) b.classList.add('has');
+      (function(n){ b.onclick=function(){ selectSlot(n); }; })(i);
+      box.appendChild(b);
+    }
+  }
+  function selectSlot(n){
+    SLOT=n;
+    var area=document.getElementById('airNotesArea');
+    var lab=document.getElementById('airNotesLabel');
+    if(area) area.value=load(n);
+    if(lab) lab.textContent='Slot '+n;
+    paintSlots();
+  }
+  function boot(){
+    if(!document.getElementById('airNotesFab')) return;
+    var vis=false;
+    try{ vis=localStorage.getItem('airNotesVisible')==='1'; }catch(e){}
+    var fab=document.getElementById('airNotesFab');
+    var panel=document.getElementById('airNotesPanel');
+    if(fab) fab.style.display = vis ? 'flex' : 'none';
+    if(panel && !vis) panel.classList.remove('show');
+    paintSlots();
+    selectSlot(1);
+    var fab=document.getElementById('airNotesFab');
+    var panel=document.getElementById('airNotesPanel');
+    if(fab) fab.onclick=function(){ panel.classList.toggle('show'); };
+    var cl=document.getElementById('airNotesClose');
+    if(cl) cl.onclick=function(){ panel.classList.remove('show'); };
+    var area=document.getElementById('airNotesArea');
+    if(area) area.addEventListener('input', function(){ save(SLOT, this.value); paintSlots(); });
+    var clr=document.getElementById('airNotesClearSlot');
+    if(clr) clr.onclick=function(){
+      if(!confirm('Clear slot '+SLOT+'?')) return;
+      save(SLOT,'');
+      if(area) area.value='';
+      paintSlots();
+    };
+    var exp=document.getElementById('airNotesExport');
+    if(exp) exp.onclick=function(){
+      var lines=[];
+      for(var i=1;i<=N;i++){
+        var t=load(i);
+        if(t.trim()) lines.push('--- Slot '+i+' ---\n'+t+'\n');
+      }
+      var blob=new Blob([lines.join('\n')||'(empty)'],{type:'text/plain'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='air-notes.txt';
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },400);
+    };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+
+<button type="button" id="airSettingsFab" title="Settings" aria-label="Settings">⚙️</button>
+<div id="airSettingsPanel" role="dialog" aria-label="Settings">
+  <div class="as-head"><strong>Settings</strong><button type="button" class="as-close" id="airSettingsClose">✕</button></div>
+  <div class="as-lab">Theme</div>
+  <div class="as-themes" id="settingsThemes">
+    <button type="button" data-theme="dark">Dark</button>
+    <button type="button" data-theme="light">Light</button>
+    <button type="button" data-theme="sepia">Sepia</button>
+    <button type="button" data-theme="ocean">Ocean</button>
+    <button type="button" data-theme="midnight">Midnight</button>
+    <button type="button" data-theme="forest">Forest</button>
+    <button type="button" data-theme="rose">Rose</button>
+    <button type="button" data-theme="contrast">Contrast</button>
+  </div>
+  <div class="as-lab">Display</div>
+  <div class="as-row"><label><input type="checkbox" id="setShowNotes"> Show notes icon</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setSimpleMode"> Simple mode (2–3 defs)</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setShowWotd"> Word of the Day</label></div>
+  <div class="as-row"><label><input type="checkbox" id="setShowRecent"> Recent lookups</label></div>
+  <p class="as-note">Settings & notes save in this browser and apply on Lite, Full, Google It, and Games.</p>
+</div>
+
+
+<script>
+(function(){
+  var THEMES=['dark','light','sepia','ocean','midnight','forest','rose','contrast'];
+  function get(k, def){
+    try{ var v=localStorage.getItem(k); return v===null?def:v; }catch(e){ return def; }
+  }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function applyTheme(name){
+    if(THEMES.indexOf(name)<0) name='dark';
+    document.documentElement.setAttribute('data-theme', name);
+    set('airTheme', name);
+    document.querySelectorAll('#settingsThemes button, #themeBar button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-theme')===name);
+    });
+  }
+  function applyNotesVisible(){
+    var on=get('airNotesVisible','0')==='1';
+    var fab=document.getElementById('airNotesFab');
+    var panel=document.getElementById('airNotesPanel');
+    if(fab) fab.style.display = on ? 'flex' : 'none';
+    if(panel && !on) panel.classList.remove('show');
+    var cb=document.getElementById('setShowNotes');
+    if(cb) cb.checked=on;
+    var legacy=document.getElementById('showNotes');
+    if(legacy) legacy.checked=on;
+  }
+  function applySimple(){
+    var on=get('airSimple','1')!=='0';
+    var cb=document.getElementById('setSimpleMode');
+    if(cb) cb.checked=on;
+    var legacy=document.getElementById('simpleMode');
+    if(legacy) legacy.checked=on;
+  }
+  function applyWotd(){
+    var on=get('airShowWotd','1')!=='0';
+    var el=document.getElementById('wotd');
+    if(el) el.style.display = on ? '' : 'none';
+    var cb=document.getElementById('setShowWotd');
+    if(cb) cb.checked=on;
+  }
+  function applyRecent(){
+    var on=get('airShowRecent','1')!=='0';
+    var el=document.getElementById('recentBox');
+    if(el) el.style.display = on ? '' : 'none';
+    var cb=document.getElementById('setShowRecent');
+    if(cb) cb.checked=on;
+  }
+  function bootSettings(){
+    // remove duplicate fabs if any
+    var fabs=document.querySelectorAll('#airSettingsFab');
+    for(var i=1;i<fabs.length;i++) fabs[i].remove();
+    var panels=document.querySelectorAll('#airSettingsPanel');
+    for(var j=1;j<panels.length;j++) panels[j].remove();
+
+    applyTheme(get('airTheme','dark'));
+    applyNotesVisible();
+    applySimple();
+    applyWotd();
+    applyRecent();
+
+    var fab=document.getElementById('airSettingsFab');
+    var panel=document.getElementById('airSettingsPanel');
+    var close=document.getElementById('airSettingsClose');
+    if(fab && panel){
+      fab.onclick=function(e){ e.stopPropagation(); panel.classList.toggle('show'); };
+    }
+    if(close && panel) close.onclick=function(){ panel.classList.remove('show'); };
+
+    document.querySelectorAll('#settingsThemes button').forEach(function(b){
+      b.onclick=function(){ applyTheme(b.getAttribute('data-theme')); };
+    });
+
+    var sn=document.getElementById('setShowNotes');
+    if(sn) sn.onchange=function(){
+      set('airNotesVisible', sn.checked?'1':'0');
+      applyNotesVisible();
+    };
+    var sm=document.getElementById('setSimpleMode');
+    if(sm) sm.onchange=function(){
+      set('airSimple', sm.checked?'1':'0');
+      applySimple();
+      try{
+        if(typeof search==='function' && document.getElementById('q') && (document.getElementById('q').value||'').trim()) search();
+      }catch(e){}
+    };
+    var sw=document.getElementById('setShowWotd');
+    if(sw) sw.onchange=function(){ set('airShowWotd', sw.checked?'1':'0'); applyWotd(); };
+    var sr=document.getElementById('setShowRecent');
+    if(sr) sr.onchange=function(){ set('airShowRecent', sr.checked?'1':'0'); applyRecent(); };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootSettings);
+  else bootSettings();
+})();
+</script>
+
 </body></html>
